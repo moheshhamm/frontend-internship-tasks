@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskFlow Dashboard – Collapsible Sidebar</title>
+  <style>
+    :root {
+      --bg: #0f172a;           /* slate-900 */
+      --bg-soft: #111827;      /* gray-900 */
+      --panel: #111827;        /* gray-900 */
+      --text: #e5e7eb;         /* gray-200 */
+      --muted: #9ca3af;        /* gray-400 */
+      --brand: #0ea5e9;        /* sky-500 */
+      --brand-2: #22d3ee;      /* cyan-400 */
+      --ring: #94a3b8;         /* slate-400 */
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app { min-height: 100dvh; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; gap: 12px; justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(17,24,39,0.6);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand .logo { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 24px rgba(34,211,238,0.35); }
+
+    /* Toggle button */
+    .menu-toggle { appearance: none; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 10px; padding: 8px; }
+    .menu-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .menu-icon { width: 24px; height: 24px; display: inline-block; }
+    .menu-icon svg { width: 100%; height: 100%; display: block; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; inset: 56px auto 0 0; /* below header */
+      width: 280px; height: calc(100dvh - 56px);
+      background: var(--panel);
+      border-right: 1px solid rgba(148,163,184,0.25);
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 12px;
+      transform: translateX(-100%);
+      transition: transform 280ms ease;
+      z-index: 50; will-change: transform;
+    }
+
+    .sidebar__section-title { text-transform: uppercase; font-size: 12px; letter-spacing: 1px; color: var(--muted); margin: 6px 8px; }
+
+    nav ul { list-style: none; margin: 0; padding: 0; }
+    nav li { margin: 4px 0; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: inherit; text-decoration: none; }
+    .nav-link:hover { background: rgba(148,163,184,0.14); }
+    .nav-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .nav-link svg { width: 20px; height: 20px; opacity: 0.9; }
+
+    .sidebar__footer { margin-top: auto; display: grid; gap: 8px; }
+    .badge { display: inline-block; font-size: 12px; padding: 6px 10px; border-radius: 999px; color: #0f172a; background: linear-gradient(135deg, var(--brand), var(--brand-2)); font-weight: 600; text-align: center; }
+
+    /* Overlay */
+    .overlay { position: fixed; inset: 56px 0 0 0; background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: opacity 240ms ease; z-index: 40; }
+
+    /* Main */
+    main { padding: 24px 16px; max-width: 1000px; margin-left: 0; transition: margin-left 280ms ease; }
+    .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.25); border-radius: 16px; padding: 20px; }
+
+    /* Open state (applies to ALL screen sizes now) */
+    .is-open .sidebar { transform: translateX(0); }
+    .is-open .overlay { opacity: 1; pointer-events: auto; }
+
+    /* Optional: shift content on large screens when sidebar open */
+    @media (min-width: 1024px) {
+      .is-open main { margin-left: 280px; }
+      .overlay { display: none; } /* no overlay on desktop */
+      .sidebar { inset: 56px auto 0 0; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar, .overlay, main { transition: none; }
+    }
+  </style>
+</head>
+<body class="is-closed">
+  <div class="app">
+    <header>
+      <div class="left">
+        <button class="menu-toggle" id="menuToggleBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="menu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </span>
+        </button>
+        <span class="brand" aria-label="TaskFlow brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18">
+              <path d="M4 12l4 4 12-12" />
+            </svg>
+          </span>
+          <span>TaskFlow Dashboard</span>
+        </span>
+      </div>
+      <div class="right">
+        <!-- room for profile/avatar later -->
+      </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar" aria-hidden="true">
+      <div class="sidebar__section-title">Menu</div>
+      <nav>
+        <ul>
+          <li><a class="nav-link" href="#home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l2-2 7-7 7 7 2 2v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Home</span>
+          </a></li>
+          <li><a class="nav-link" href="#dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="6" width="3" height="12"/></svg>
+            <span>Dashboard</span>
+          </a></li>
+          <li><a class="nav-link" href="#reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Reports</span>
+          </a></li>
+          <li><a class="nav-link" href="#settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3 15.4a1.65 1.65 0 0 0-1.51-1H1a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 3 8.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 6 3.6a1.65 1.65 0 0 0 1-1.51V2a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 13.4 3a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 8c.36 0 .7.07 1 .2"/></svg>
+            <span>Settings</span>
+          </a></li>
+          <li><a class="nav-link" href="#support">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 0 1 6 0c0 3-3 3-3 6"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
+            <span>Support</span>
+          </a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__footer">
+        <span class="badge">v1.0 · Internship Demo</span>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <main>
+      <div class="card">
+        <h1>TaskFlow Dashboard – Sidebar Demo</h1>
+        <p>
+          Click the <strong>Menu</strong> button in the header to open/close the sidebar. It works on desktop and mobile.
+          You can also press <kbd>Esc</kbd> to close or click the dark overlay on small screens.
+        </p>
+        <p>
+          Tip: Resize your browser to see how the layout adapts. On large screens, content shifts right when the menu is open.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const sidebar = document.getElementById('sidebar');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const overlay = document.getElementById('overlay');
+
+      const openMenu = () => {
+        body.classList.add('is-open');
+        body.classList.remove('is-closed');
+        menuToggleBtn.setAttribute('aria-expanded', 'true');
+        menuToggleBtn.setAttribute('aria-label', 'Close menu');
+        sidebar.setAttribute('aria-hidden', 'false');
+        overlay.setAttribute('aria-hidden', 'false');
+        const first = sidebar.querySelector('a, button, input, [tabindex]:not([tabindex="-1"])');
+        first && first.focus({ preventScroll: true });
+      };
+
+      const closeMenu = () => {
+        body.classList.remove('is-open');
+        body.classList.add('is-closed');
+        menuToggleBtn.setAttribute('aria-expanded', 'false');
+        menuToggleBtn.setAttribute('aria-label', 'Open menu');
+        sidebar.setAttribute('aria-hidden', 'true');
+        overlay.setAttribute('aria-hidden', 'true');
+      };
+
+      const toggleMenu = () => {
+        if (body.classList.contains('is-open')) closeMenu();
+        else openMenu();
+      };
+
+      // Events
+      menuToggleBtn.addEventListener('click', toggleMenu);
+      overlay.addEventListener('click', closeMenu);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('is-open')) closeMenu(); });
+
+      // Start closed on all screen sizes
+      closeMenu();
+    })();
+  </script>
+</body>
+</html>

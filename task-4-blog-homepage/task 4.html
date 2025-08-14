@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Blog — Home</title>
+  <meta name="description" content="Responsive blog homepage with category filter, search, cards grid, dates, and pagination." />
+  <style>
+    :root{
+      --bg:#0b1222; --panel:#0f172a; --surface:#111827; --text:#e5e7eb; --muted:#9ca3af;
+      --brand:#38bdf8; --ring:#94a3b8;
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f8fafc; --panel:#ffffff; --surface:#ffffff; --text:#0f172a; --muted:#475569; }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{ margin:0; font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial; color:var(--text); background:linear-gradient(180deg,var(--bg),#0b1222 60%); }
+
+    .container{ width:100%; max-width:1100px; margin:0 auto; padding:0 16px; }
+
+    /* Header */
+    header{ position:sticky; top:0; z-index:50; backdrop-filter: blur(10px); background:rgba(15,23,42,.6); border-bottom:1px solid rgba(148,163,184,.25); }
+    .nav{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px; }
+    .logo{ width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:linear-gradient(135deg,var(--brand),#22d3ee); box-shadow:0 8px 24px rgba(34,211,238,.35); }
+
+    /* Controls */
+    .controls{ display:grid; gap:12px; padding:18px 0; }
+    @media (min-width: 760px){ .controls{ grid-template-columns: 1fr auto; align-items:center; } }
+    .search{ display:flex; gap:10px; }
+    .search input{ flex:1; padding:12px 14px; border-radius:12px; border:1px solid rgba(148,163,184,.35); background:var(--panel); color:var(--text); }
+    .search input:focus{ outline:2px solid var(--ring); outline-offset:2px; }
+
+    .tabs{ display:flex; gap:8px; flex-wrap:wrap; }
+    .tab{ padding:8px 12px; border-radius:999px; border:1px solid rgba(148,163,184,.4); background:transparent; color:var(--text); cursor:pointer; }
+    .tab[aria-pressed="true"]{ background:linear-gradient(135deg,var(--brand),#22d3ee); color:#0b1222; font-weight:800; border-color:transparent; }
+
+    /* Grid */
+    .grid{ display:grid; gap:16px; }
+    @media (min-width: 640px){ .grid{ grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px){ .grid{ grid-template-columns: repeat(3, 1fr); } }
+
+    .card{ background:rgba(255,255,255,.04); border:1px solid rgba(148,163,184,.25); border-radius:16px; overflow:hidden; display:grid; grid-template-rows: 160px auto; }
+    .thumb{ width:100%; height:100%; object-fit:cover; display:block; }
+    .content{ padding:14px; display:grid; gap:8px; }
+    .meta{ color:var(--muted); font-size:.9rem; }
+    .title{ font-weight:800; margin:0; font-size:1.05rem; }
+    .desc{ margin:0; color:var(--muted); }
+
+    /* Layout fix: keep grid clear of pagination */
+    main.container { padding-bottom: 96px; }
+    .grid { margin-bottom: 20px; }
+
+    /* Consistent thumbnails to avoid odd crop/overlap */
+    .card { grid-template-rows: 200px auto; position: relative; }
+    .thumb { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 3 / 2; }
+
+    /* Keep pagination above backgrounds */
+    .pagination { position: relative; z-index: 2; }
+
+    /* Pagination */
+    .pagination{ display:flex; gap:8px; justify-content:center; padding:20px 0 28px; }
+    .page-btn{ padding:8px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.4); background:transparent; color:var(--text); cursor:pointer; }
+    .page-btn[disabled]{ opacity:.6; cursor:not-allowed; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 12l4 4 12-12"/></svg>
+        </span>
+        <span>Mohamed’s Blog</span>
+      </div>
+      <div style="color:var(--muted)">Read • Learn • Build</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls: search + category tabs -->
+    <section class="controls" aria-label="Blog filters">
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="Search by title…" aria-label="Search by title" />
+      </div>
+      <div class="tabs" role="tablist" aria-label="Categories">
+        <button class="tab" role="tab" data-cat="All" aria-pressed="true">All</button>
+        <button class="tab" role="tab" data-cat="Tech">Tech</button>
+        <button class="tab" role="tab" data-cat="Travel">Travel</button>
+        <button class="tab" role="tab" data-cat="Food">Food</button>
+      </div>
+    </section>
+
+    <!-- Posts grid -->
+    <section id="posts" class="grid" aria-live="polite"></section>
+
+    <!-- Pagination -->
+    <nav class="pagination" aria-label="Pagination">
+      <button id="prevBtn" class="page-btn">Prev</button>
+      <span id="pageInfo" class="page-btn" aria-live="polite" style="pointer-events:none"></span>
+      <button id="nextBtn" class="page-btn">Next</button>
+    </nav>
+  </main>
+
+  <script>
+    // Mock posts data
+    const POSTS = [
+      { id:1, title:'Getting started with Flexbox', cat:'Tech', date:'2025-07-28', img:'https://picsum.photos/seed/flex/600/400', desc:'A practical guide to mastering CSS Flexbox layout with examples.' },
+      { id:2, title:'Top 7 cafes in Cairo to study', cat:'Travel', date:'2025-07-21', img:'https://picsum.photos/seed/cairo/600/400', desc:'Quiet spots, good coffee, and great Wi‑Fi for productive sessions.' },
+      { id:3, title:'The perfect shakshuka', cat:'Food', date:'2025-07-15', img:'https://picsum.photos/seed/eggs/600/400', desc:'How to make a rich, spicy shakshuka with simple ingredients.' },
+      { id:4, title:'Build a responsive grid without frameworks', cat:'Tech', date:'2025-07-10', img:'https://picsum.photos/seed/grid/600/400', desc:'Lightweight CSS techniques for robust, responsive grids.' },
+      { id:5, title:'Weekend guide: Alexandria', cat:'Travel', date:'2025-06-30', img:'https://picsum.photos/seed/alex/600/400', desc:'Sea breeze, bibliotheca, and the best koshary — a quick itinerary.' },
+      { id:6, title:'Baking tahini cookies', cat:'Food', date:'2025-06-22', img:'https://picsum.photos/seed/cookie/600/400', desc:'Chewy, nutty, and done in under 25 minutes — yes please.' },
+      { id:7, title:'Intro to CSS clamp()', cat:'Tech', date:'2025-06-18', img:'https://picsum.photos/seed/clamp/600/400', desc:'Fluid typography and spacing with the powerful clamp() function.' },
+      { id:8, title:'Hiking Wadi Degla', cat:'Travel', date:'2025-06-09', img:'https://picsum.photos/seed/wadi/600/400', desc:'A quick nature escape inside Cairo — trails, tips, and timing.' },
+      { id:9, title:'Budget ramen at home', cat:'Food', date:'2025-06-01', img:'https://picsum.photos/seed/ramen/600/400', desc:'Comfort bowl on a student budget: broth hacks and toppings.' },
+      { id:10, title:'Async JS — promises in plain English', cat:'Tech', date:'2025-05-26', img:'https://picsum.photos/seed/async/600/400', desc:'Promises, async/await, and common pitfalls explained simply.' },
+      { id:11, title:'Siwa Oasis — plan your trip', cat:'Travel', date:'2025-05-12', img:'https://picsum.photos/seed/siwa/600/400', desc:'Where to stay, what to see, and how to get there safely.' },
+      { id:12, title:'Quick hummus two ways', cat:'Food', date:'2025-05-05', img:'https://picsum.photos/seed/hummus/600/400', desc:'Creamy classic and roasted pepper variations in 10 minutes.' },
+    ];
+
+    const state = {
+      query: '',
+      cat: 'All',
+      page: 1,
+      perPage: 6, // limit visible posts per page (requirement)
+    };
+
+    const postsEl = document.getElementById('posts');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageInfo = document.getElementById('pageInfo');
+    const searchInput = document.getElementById('searchInput');
+    const tabs = document.querySelectorAll('.tab');
+
+    function applyFilters(){
+      let items = [...POSTS];
+      if(state.cat !== 'All') items = items.filter(p => p.cat === state.cat);
+      if(state.query){
+        const q = state.query.toLowerCase();
+        items = items.filter(p => p.title.toLowerCase().includes(q)); // search by title (bonus)
+      }
+      // Sort by date desc
+      items.sort((a,b)=> new Date(b.date) - new Date(a.date));
+      return items;
+    }
+
+    function render(){
+      const items = applyFilters();
+      const totalPages = Math.max(1, Math.ceil(items.length / state.perPage));
+      state.page = Math.min(state.page, totalPages);
+      const start = (state.page - 1) * state.perPage;
+      const pageItems = items.slice(start, start + state.perPage);
+
+      postsEl.innerHTML = pageItems.map(post => `
+        <article class="card">
+          <img class="thumb" src="${post.img}" alt="${post.title}">
+          <div class="content">
+            <div class="meta">${new Date(post.date).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'2-digit' })} • ${post.cat}</div>
+            <h3 class="title">${post.title}</h3>
+            <p class="desc">${post.desc}</p>
+          </div>
+        </article>
+      `).join('');
+
+      // Pagination controls
+      pageInfo.textContent = `Page ${state.page} of ${totalPages}`;
+      prevBtn.disabled = state.page <= 1;
+      nextBtn.disabled = state.page >= totalPages;
+    }
+
+    // Events
+    searchInput.addEventListener('input', (e)=>{ state.query = e.target.value.trim(); state.page = 1; render(); });
+    tabs.forEach(btn=> btn.addEventListener('click', ()=>{
+      tabs.forEach(b=> b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      state.cat = btn.dataset.cat; state.page = 1; render();
+    }));
+    prevBtn.addEventListener('click', ()=>{ if(state.page>1){ state.page--; render(); } });
+    nextBtn.addEventListener('click', ()=>{ state.page++; render(); });
+
+    // Init
+    render();
+  </script>
+</body>
+</html>

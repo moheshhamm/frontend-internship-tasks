@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskFlow Pro — Do more with clarity</title>
+  <meta name="description" content="Responsive marketing landing page for a SaaS tool with hero, features, testimonials, pricing, CTA, and a JavaScript light/dark theme toggle." />
+  <style>
+    /* =====================
+       THEME
+       ===================== */
+    :root{
+      --bg: #0b1222;       /* dark background */
+      --panel: #0f172a;    /* surface */
+      --soft: #111827;     /* softer surface */
+      --text: #e5e7eb;     /* text */
+      --muted: #9ca3af;    /* muted */
+      --brand: #38bdf8;    /* primary */
+      --brand-2: #22d3ee;  /* accent */
+      --ring: #94a3b8;     /* focus */
+      --card: rgba(255,255,255,.04);
+      --card-border: rgba(148,163,184,.25);
+      --shadow: 0 12px 36px rgba(2,6,23,.45);
+    }
+    [data-theme="light"]{
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --soft: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --brand: #0ea5e9;
+      --brand-2: #22d3ee;
+      --ring: #94a3b8;
+      --card: rgba(15,23,42,.04);
+      --card-border: rgba(2,6,23,.12);
+      --shadow: 0 12px 36px rgba(2,6,23,.08);
+    }
+
+    *{ box-sizing: border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(56,189,248,.18), transparent 60%),
+                  radial-gradient(1000px 600px at 90% 0%, rgba(34,211,238,.14), transparent 55%),
+                  linear-gradient(180deg, var(--bg) 0%, #0b1222 60%, var(--bg) 100%);
+    }
+    .container{ width:100%; max-width:1120px; margin:0 auto; padding:0 16px; }
+
+    /* =====================
+       HEADER
+       ===================== */
+    header{ position:sticky; top:0; z-index:60; backdrop-filter: blur(10px);
+      background: color-mix(in oklab, var(--panel) 70%, transparent);
+      border-bottom:1px solid var(--card-border);
+    }
+    .nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; }
+    .logo{ width:28px; height:28px; border-radius:8px; display:grid; place-items:center;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 10px 28px rgba(34,211,238,.35); }
+    nav a{ color:inherit; text-decoration:none; margin-left:14px; opacity:.9 }
+    nav a:hover{ opacity:1 }
+
+    .theme-toggle{ display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; border:1px solid var(--card-border); cursor:pointer; background:transparent; color:inherit; }
+    .theme-toggle:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+
+    /* =====================
+       HERO
+       ===================== */
+    .hero{ padding:64px 0 40px; text-align:center; }
+    .eyebrow{ text-transform:uppercase; letter-spacing:2px; color:var(--muted); font-size:.9rem; }
+    .hero h1{ font-size: clamp(1.8rem, 3.6vw, 3.25rem); margin:10px 0 12px; }
+    .hero p{ margin:0 auto 20px; color:var(--muted); max-width:760px; }
+    .cta{ display:inline-flex; align-items:center; gap:10px; padding:12px 18px; border-radius:12px; border:0;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0b1222; font-weight:900; cursor:pointer; box-shadow:0 10px 28px rgba(14,165,233,.35); }
+    .cta:focus-visible{ outline:2px solid var(--ring); outline-offset:2px; }
+
+    /* =====================
+       SECTIONS
+       ===================== */
+    section{ padding:56px 0; }
+    .section-title{ text-align:center; text-transform:uppercase; letter-spacing:2px; color:var(--muted); font-size:.95rem; margin-bottom:10px; }
+    .section-head{ text-align:center; margin:0 0 28px 0; font-size: clamp(1.25rem, 2.5vw, 2rem); }
+    .grid{ display:grid; gap:16px; }
+    @media (min-width: 760px){ .grid.cols-3{ grid-template-columns: repeat(3, 1fr); } }
+
+    .card{ background:var(--card); border:1px solid var(--card-border); border-radius:16px; padding:18px; box-shadow: var(--shadow); }
+
+    /* Features */
+    .feat{ display:grid; gap:12px; }
+    .feat .icon{ width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0b1222; font-weight:900; }
+
+    /* Testimonials */
+    .testi{ display:grid; gap:16px; }
+    @media (min-width: 760px){ .testi{ grid-template-columns: repeat(3, 1fr); } }
+    .quote{ padding:18px; border-radius:16px; border:1px solid var(--card-border); background:var(--card); box-shadow: var(--shadow); }
+    .quote p{ margin:0 0 10px 0; }
+    .quote .author{ color:var(--muted); font-size:.95rem; }
+
+    /* Pricing */
+    .pricing{ display:grid; gap:16px; }
+    @media (min-width: 950px){ .pricing{ grid-template-columns: repeat(3, 1fr);} }
+    .price-card{ background:var(--card); border:1px solid var(--card-border); border-radius:16px; padding:20px; display:grid; gap:12px; box-shadow: var(--shadow); }
+    .price{ font-weight:900; font-size:1.8rem; }
+    .cta-outline{ background:transparent; color:var(--text); border:1px solid var(--card-border); padding:10px 14px; border-radius:12px; cursor:pointer; }
+
+    /* Footer */
+    footer{ padding:28px 0; border-top:1px solid var(--card-border); color:var(--muted); }
+    .social{ display:flex; gap:10px; }
+    .social a{ display:inline-grid; place-items:center; width:36px; height:36px; border-radius:10px; border:1px solid var(--card-border); color:inherit; text-decoration:none; }
+    .social a:hover{ color:var(--text); }
+
+    /* On-scroll animation */
+    [data-animate]{ opacity:0; transform: translateY(12px); transition: all .5s ease; }
+    [data-animate].in{ opacity:1; transform:none; }
+    @media (prefers-reduced-motion: reduce){ [data-animate]{ transition:none; } }
+  </style>
+</head>
+<body>
+  <!-- ===================== HEADER ===================== -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 12l4 4 12-12"/></svg>
+        </span>
+        <span>TaskFlow Pro</span>
+      </div>
+      <nav aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false" title="Toggle light/dark theme">
+        <!-- icon swaps in JS for a11y -->
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <main>
+    <section class="hero container" id="home">
+      <div class="eyebrow" data-animate>Productivity • Teams • Focus</div>
+      <h1 data-animate>Do more with clarity.</h1>
+      <p data-animate>TaskFlow Pro helps teams capture tasks instantly, plan sprints with drag-and-drop priorities, and stay aligned with real‑time progress. Clear. Fast. Effortless.</p>
+      <button class="cta" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})" data-animate>
+        Start free
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </button>
+    </section>
+
+    <!-- ===================== FEATURES ===================== -->
+    <section class="container" id="features">
+      <div class="section-title">Features</div>
+      <h2 class="section-head">Built for speed and focus</h2>
+      <div class="grid cols-3">
+        <article class="card feat" data-animate>
+          <span class="icon">✓</span>
+          <h3>Quick Capture</h3>
+          <p>Create tasks in plain language like “Standup tomorrow 9am”. Add due dates, tags, and assignees in one go.</p>
+        </article>
+        <article class="card feat" data-animate>
+          <span class="icon">↕</span>
+          <h3>Drag Priorities</h3>
+          <p>Reorder with drag-and-drop and auto‑group by project, due date, or owner. Lightning fast on any device.</p>
+        </article>
+        <article class="card feat" data-animate>
+          <span class="icon">★</span>
+          <h3>Progress Insights</h3>
+          <p>See streaks and trends at a glance. Share reports with clients without exporting spreadsheets.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== TESTIMONIALS ===================== -->
+    <section class="container" id="testimonials">
+      <div class="section-title">Testimonials</div>
+      <h2 class="section-head">Loved by focused teams</h2>
+      <div class="testi">
+        <blockquote class="quote" data-animate>
+          <p>“We shipped our last sprint 2 days early. TaskFlow Pro made priorities obvious.”</p>
+          <div class="author">— Jana S., Engineering Manager</div>
+        </blockquote>
+        <blockquote class="quote" data-animate>
+          <p>“My team actually checks off tasks now. The UI is clean and frictionless.”</p>
+          <div class="author">— Mo A., Product Designer</div>
+        </blockquote>
+        <blockquote class="quote" data-animate>
+          <p>“Fast, simple, and the reports save me hours each week. Highly recommended.”</p>
+          <div class="author">— Karim E., Consultant</div>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ===================== PRICING ===================== -->
+    <section class="container" id="pricing">
+      <div class="section-title">Pricing</div>
+      <h2 class="section-head">Simple plans that scale with you</h2>
+      <div class="pricing">
+        <article class="price-card" data-animate>
+          <h3>Free</h3>
+          <div class="price">$0</div>
+          <ul>
+            <li>Up to 2 projects</li>
+            <li>Basic reminders</li>
+            <li>Mobile access</li>
+          </ul>
+          <button class="cta-outline" aria-label="Choose Free plan">Get Free</button>
+        </article>
+        <article class="price-card" data-animate>
+          <h3>Pro</h3>
+          <div class="price">$8<span style="font-size:.9rem;font-weight:600">/mo</span></div>
+          <ul>
+            <li>Unlimited projects</li>
+            <li>Calendar & integrations</li>
+            <li>Advanced reminders</li>
+          </ul>
+          <button class="cta" aria-label="Start Pro plan">Start Pro</button>
+        </article>
+        <article class="price-card" data-animate>
+          <h3>Team</h3>
+          <div class="price">$16<span style="font-size:.9rem;font-weight:600">/user/mo</span></div>
+          <ul>
+            <li>Shared workspaces</li>
+            <li>Admin controls</li>
+            <li>Priority support</li>
+          </ul>
+          <button class="cta-outline" aria-label="Contact sales for Team">Contact Sales</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap">
+      <div>© <span id="year"></span> TaskFlow. All rights reserved.</div>
+      <div class="social" aria-label="Social links">
+        <a href="#" aria-label="Twitter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83"/></svg>
+        </a>
+        <a href="#" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77 5.44 5.44 0 0 0 3.5 8.5c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 21.13V24"/></svg>
+        </a>
+        <a href="#" aria-label="LinkedIn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // On-scroll animations
+    const els = document.querySelectorAll('[data-animate]');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: .2 });
+    els.forEach(el=> io.observe(el));
+
+    // Theme toggle (bonus)
+    (function(){
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+
+      function setTheme(theme){
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        const isDark = theme === 'dark';
+        btn.setAttribute('aria-pressed', String(isDark));
+        // swap icon
+        icon.innerHTML = isDark
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+      }
+
+      // Init: respect saved setting or system preference
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(saved || (prefersDark ? 'dark' : 'light'));
+
+      btn.addEventListener('click', ()=>{
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+      });
+    })();
+  </script>
+</body>
+</html>

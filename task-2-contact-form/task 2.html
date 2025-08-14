@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 2 – Responsive Contact Form</title>
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --panel:#111827;       /* gray-900 */
+      --text:#e5e7eb;        /* gray-200 */
+      --muted:#94a3b8;       /* slate-400 */
+      --brand:#38bdf8;       /* sky-400 */
+      --danger:#ef4444;      /* red-500 */
+      --success:#22c55e;     /* green-500 */
+      --ring:#94a3b8;
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f8fafc; --panel:#ffffff; --text:#0f172a; --muted:#64748b; }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial;
+      color:var(--text); background:linear-gradient(180deg,var(--bg),#0b1222 60%);
+      display:grid; place-items:center; padding:24px;
+    }
+    .container{ width:100%; max-width:880px; }
+
+    header{
+      text-align:center; margin-bottom:18px;
+    }
+    header h1{margin:0 0 6px 0; font-size: clamp(1.25rem, 2.5vw, 1.75rem)}
+    header p{margin:0; color:var(--muted)}
+
+    .card{
+      background:rgba(255,255,255,.05); backdrop-filter: blur(6px);
+      border:1px solid rgba(148,163,184,.25); border-radius:16px; padding:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+
+    form{ display:grid; gap:16px; }
+    .grid{ display:grid; gap:16px; }
+    @media (min-width: 720px){
+      .grid.two{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .form-group{ display:grid; gap:8px; }
+    label{ font-weight:600; }
+    .required::after{ content:" *"; color:var(--brand); }
+
+    input, textarea{
+      width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(148,163,184,.35);
+      background:var(--panel); color:var(--text);
+    }
+    input:focus, textarea:focus{ outline:2px solid var(--ring); outline-offset:2px; }
+    textarea{ min-height:120px; resize:vertical; }
+
+    .help{ color:var(--muted); font-size:.9rem; }
+    .error{ color:var(--danger); font-size:.9rem; display:none; }
+    .invalid input, .invalid textarea{ border-color: var(--danger); }
+
+    .actions{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    button[type="submit"]{
+      background:linear-gradient(135deg,#0ea5e9,var(--brand)); color:#0b1222; font-weight:700;
+      padding:12px 16px; border:0; border-radius:12px; cursor:pointer; box-shadow:0 10px 24px rgba(34,211,238,.35);
+    }
+    button[disabled]{ opacity:.7; cursor:not-allowed; }
+
+    .toast{ position: fixed; right:16px; bottom:16px; background:#0a1b12; color:#dcfce7;
+            border:1px solid rgba(34,197,94,.35); border-radius:12px; padding:12px 14px; display:none; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: no-preference){
+      .toast{ animation: slidein .3s ease; }
+      @keyframes slidein{ from{ transform: translateY(12px); opacity:0;} to{ transform:none; opacity:1; } }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Contact Us</h1>
+      <p>We usually reply within 24 hours. All fields with * are required.</p>
+    </header>
+
+    <section class="card">
+      <form id="contactForm" novalidate>
+        <div class="grid two">
+          <div class="form-group" id="fg-name">
+            <label class="required" for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="e.g., Abdo Ahmed" autocomplete="name" required minlength="2" />
+            <p class="error" id="err-name">Please enter your full name (at least 2 characters).</p>
+          </div>
+          <div class="form-group" id="fg-email">
+            <label class="required" for="email">Email Address</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+            <p class="error" id="err-email">Please enter a valid email address (e.g., name@example.com).</p>
+          </div>
+        </div>
+
+        <div class="form-group" id="fg-subject">
+          <label class="required" for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" placeholder="What is this about?" required minlength="3" />
+          <p class="error" id="err-subject">Please enter a subject (at least 3 characters).</p>
+        </div>
+
+        <div class="form-group" id="fg-message">
+          <label class="required" for="message">Message</label>
+          <textarea id="message" name="message" placeholder="Write your message here..." required minlength="10"></textarea>
+          <p class="error" id="err-message">Please enter a message (at least 10 characters).</p>
+        </div>
+
+        <div class="actions">
+          <button id="submitBtn" type="submit">Send Message</button>
+          <span class="help">Your info will not be shared. This is a demo form.</span>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">✅ Message sent (demo). Thanks!</div>
+
+  <script>
+    (function(){
+      const form = document.getElementById('contactForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const toast = document.getElementById('toast');
+
+      // Helpers
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+      const show = el => { el.style.display = 'block'; };
+      const hide = el => { el.style.display = 'none'; };
+      const setInvalid = (group, errorEl) => { group.classList.add('invalid'); show(errorEl); };
+      const setValid = (group, errorEl) => { group.classList.remove('invalid'); hide(errorEl); };
+
+      // Field refs
+      const fgName = document.getElementById('fg-name');
+      const fgEmail = document.getElementById('fg-email');
+      const fgSubject = document.getElementById('fg-subject');
+      const fgMessage = document.getElementById('fg-message');
+
+      const nameEl = document.getElementById('fullName');
+      const emailEl = document.getElementById('email');
+      const subjectEl = document.getElementById('subject');
+      const messageEl = document.getElementById('message');
+
+      const errName = document.getElementById('err-name');
+      const errEmail = document.getElementById('err-email');
+      const errSubject = document.getElementById('err-subject');
+      const errMessage = document.getElementById('err-message');
+
+      // Live validation handlers
+      const validateName = () => {
+        const ok = nameEl.value.trim().length >= 2;
+        ok ? setValid(fgName, errName) : setInvalid(fgName, errName);
+        return ok;
+      };
+      const validateEmail = () => {
+        const ok = emailRegex.test(emailEl.value.trim());
+        ok ? setValid(fgEmail, errEmail) : setInvalid(fgEmail, errEmail);
+        return ok;
+      };
+      const validateSubject = () => {
+        const ok = subjectEl.value.trim().length >= 3;
+        ok ? setValid(fgSubject, errSubject) : setInvalid(fgSubject, errSubject);
+        return ok;
+      };
+      const validateMessage = () => {
+        const ok = messageEl.value.trim().length >= 10;
+        ok ? setValid(fgMessage, errMessage) : setInvalid(fgMessage, errMessage);
+        return ok;
+      };
+
+      nameEl.addEventListener('input', validateName);
+      emailEl.addEventListener('input', validateEmail);
+      subjectEl.addEventListener('input', validateSubject);
+      messageEl.addEventListener('input', validateMessage);
+
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const ok = [validateName(), validateEmail(), validateSubject(), validateMessage()].every(Boolean);
+        if(!ok) return;
+
+        // Demo submit state
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+        setTimeout(()=>{
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Message';
+          form.reset();
+          [fgName, fgEmail, fgSubject, fgMessage].forEach(g=>g.classList.remove('invalid'));
+          show(toast);
+          setTimeout(()=> hide(toast), 2500);
+        }, 700);
+      });
+    })();
+  </script>
+</body>
+</html>
